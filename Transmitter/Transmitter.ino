@@ -1,7 +1,6 @@
 /*
  * Project  : ESP32-Based Wireless RC Car
  * Firmware : Transmitter
- * Author   : Sunil Huddar
  * Platform : ESP32 / Arduino IDE
  * Modules  : NRF24L01
  * Purpose  : Joystick sampling, calibration and wireless command transmission.
