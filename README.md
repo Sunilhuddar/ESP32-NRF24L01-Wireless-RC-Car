@@ -47,7 +47,16 @@ flowchart LR
 
 ## Project Media and Firmware
 
-Project photographs, demonstration video and original firmware are pending upload. Measured RF range and performance results have not been documented.
+| Resource | Link |
+|---|---|
+| Transmitter firmware | [Transmitter.ino](Firmware/Transmitter/Transmitter.ino) |
+| Receiver firmware | [Receiver.ino](Firmware/Receiver/Receiver.ino) |
+| RC car overview | [View image](Images/01-rc-car-overview.jpeg) |
+| Transmitter unit | [View image](Images/02-transmitter-unit.jpeg) |
+| Receiver unit | [View image](Images/03-receiver-unit.jpeg) |
+| Complete hardware setup | [View image](Images/04-complete-hardware-setup.jpeg) |
+
+Measured RF range and performance results have not been documented.
 
 ## Development Environment
 
@@ -57,10 +66,7 @@ ESP32 platform, Arduino IDE and RF24 library.
 
 [Sunil Huddar](https://github.com/Sunilhuddar) — Embedded Systems Engineering
 
-
 ## Project Output Video
-
-
 
 https://github.com/user-attachments/assets/bf6d6763-37a9-45b0-8df5-c06723b4ea21
 
