@@ -51,9 +51,9 @@ flowchart LR
 |---|---|
 | Transmitter firmware | [Transmitter.ino](Firmware/Transmitter/Transmitter.ino) |
 | Receiver firmware | [Receiver.ino](Firmware/Receiver/Receiver.ino) |
-| Transmitter unit | [View image](Images/01-transmitter.jpeg) |
-| Receiver unit | [View image](Images/02-receiver.jpeg) |
-| Complete hardware setup | [View image](Images/03-hardware-setup.jpeg) |
+| Transmitter unit | [View image](Images/Image-01.jpeg) |
+| Receiver unit | [View image](Images/Image-02.jpeg) |
+| Complete hardware setup | [View image](Images/Image-03.jpeg) |
 
 Measured RF range and performance results have not been documented.
 
