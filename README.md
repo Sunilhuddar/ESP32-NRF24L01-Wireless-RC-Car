@@ -51,7 +51,6 @@ flowchart LR
 |---|---|
 | Transmitter firmware | [Transmitter.ino](Firmware/Transmitter/Transmitter.ino) |
 | Receiver firmware | [Receiver.ino](Firmware/Receiver/Receiver.ino) |
-| RC car overview | [View image](Images/01-rc-car-overview.jpeg) |
 | Transmitter unit | [View image](Images/02-transmitter-unit.jpeg) |
 | Receiver unit | [View image](Images/03-receiver-unit.jpeg) |
 | Complete hardware setup | [View image](Images/04-complete-hardware-setup.jpeg) |
