@@ -1,7 +1,6 @@
 /*
  * Project  : ESP32-Based Wireless RC Car
  * Firmware : Receiver
- * Author   : Sunil Huddar
  * Platform : ESP32 / Arduino IDE
  * Modules  : NRF24L01 and L298N
  * Purpose  : Wireless command reception, L298N motor control and signal-loss failsafe.
