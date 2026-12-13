@@ -1,26 +1,34 @@
+/*
+ * Project  : ESP32-Based Wireless RC Car
+ * Firmware : Transmitter
+ * Author   : Sunil Huddar
+ * Platform : ESP32 / Arduino IDE
+ * Modules  : NRF24L01
+ * Purpose  : Joystick sampling, calibration and wireless command transmission.
+ */
 
 #include <SPI.h>
 #include <RF24.h>
 
 // NRF24
-#define CE_PIN  4
-#define CSN_PIN 5
+#define CE_PIN          4
+#define CSN_PIN         5
 
 RF24 radio(CE_PIN, CSN_PIN);
 const byte address[6] = "NODE1";
 
 // JOYSTICK
-#define JOY_X 34
-#define JOY_Y 35
-#define JOY_SW 32
+#define JOY_X           34
+#define JOY_Y           35
+#define JOY_SW          32
 
 // SETTINGS
-#define MAX_SPEED 250
-#define DEADZONE 500
-#define TX_INTERVAL 10
+#define MAX_SPEED       250
+#define DEADZONE        500
+#define TX_INTERVAL     10
 
-#define INVERT_X false
-#define INVERT_Y false
+#define INVERT_X        false
+#define INVERT_Y        false
 
 struct __attribute__((packed)) ControlData {
   int16_t throttle;
@@ -38,9 +46,9 @@ uint32_t packetCounter = 0;
 unsigned long lastSend = 0;
 unsigned long lastPrint = 0;
 
-// =================================
+// ============================================================
 // READ AVERAGE ADC
-// =================================
+// ============================================================
 int readAxis(int pin) {
   long total = 0;
 
@@ -51,11 +59,10 @@ int readAxis(int pin) {
   return total / 8;
 }
 
-// =================================
+// ============================================================
 // JOYSTICK CALIBRATION
-// =================================
+// ============================================================
 void calibrateJoystick() {
-
   Serial.println("Keep joystick at CENTER...");
 
   delay(1500);
@@ -79,11 +86,10 @@ void calibrateJoystick() {
   Serial.println(centerY);
 }
 
-// =================================
+// ============================================================
 // NORMALIZE JOYSTICK
-// =================================
+// ============================================================
 int normalizeAxis(int raw, int center, bool invert) {
-
   int value = raw - center;
 
   if (invert) {
@@ -107,11 +113,10 @@ int normalizeAxis(int raw, int center, bool invert) {
   return constrain(result, -MAX_SPEED, MAX_SPEED);
 }
 
-// =================================
+// ============================================================
 // SETUP
-// =================================
+// ============================================================
 void setup() {
-
   Serial.begin(115200);
 
   analogReadResolution(12);
@@ -139,13 +144,11 @@ void setup() {
   Serial.println("TRANSMITTER READY");
 }
 
-// =================================
+// ============================================================
 // MAIN LOOP
-// =================================
+// ============================================================
 void loop() {
-
   if (millis() - lastSend >= TX_INTERVAL) {
-
     lastSend = millis();
 
     int rawX = readAxis(JOY_X);
@@ -175,7 +178,6 @@ void loop() {
     radio.write(&txData, sizeof(txData));
 
     if (millis() - lastPrint >= 150) {
-
       lastPrint = millis();
 
       Serial.print("Throttle: ");
