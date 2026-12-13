@@ -56,3 +56,11 @@ ESP32 platform, Arduino IDE and RF24 library.
 ## Author
 
 [Sunil Huddar](https://github.com/Sunilhuddar) — Embedded Systems Engineering
+
+
+## Project Output Video
+
+
+
+https://github.com/user-attachments/assets/bf6d6763-37a9-45b0-8df5-c06723b4ea21
+
