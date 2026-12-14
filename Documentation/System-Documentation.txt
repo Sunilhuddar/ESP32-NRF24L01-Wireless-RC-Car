@@ -1,0 +1,199 @@
+ESP32 NRF24L01 WIRELESS RC CAR
+Complete Pin Connections and Working of Each Component
+============================================================
+
+PROJECT OVERVIEW
+
+Main controllers : Two ESP32 DevKit V1 boards
+RF modules       : Two NRF24L01+ PA/LNA modules
+Motor driver     : L298N dual H-bridge
+Input device     : Analog joystick with push button
+Output devices   : Four DC geared motors
+Development      : Arduino IDE, Embedded C/C++, SPI and RF24 library
+
+The transmitter reads the joystick and sends control commands
+wirelessly. The receiver processes the commands and controls
+the left and right motor groups.
+
+1. TRANSMITTER CONNECTIONS
+
+NRF24L01+ to ESP32
+------------------------------------------------------------
+NRF24L01 Pin       ESP32 Pin
+VCC                Regulated 3.3V
+GND                GND
+CE                 GPIO4
+CSN                GPIO5
+SCK                GPIO18
+MISO               GPIO19
+MOSI               GPIO23
+IRQ                Not used
+
+Working:
+The ESP32 communicates with the NRF24L01 module through SPI.
+The radio transmits joystick commands over the 2.4 GHz band.
+
+Analog Joystick to ESP32
+------------------------------------------------------------
+Joystick Pin       ESP32 Pin
+VCC                3.3V
+GND                GND
+VRx                GPIO34
+VRy                GPIO35
+SW                 GPIO32
+
+Working:
+The X-axis provides steering input, and the Y-axis provides
+forward/reverse input. The push button is active LOW and
+requests a stop. The firmware uses 12-bit ADC readings
+(0 to 4095) and an internal pull-up for the button.
+
+2. RECEIVER CONNECTIONS
+
+NRF24L01+ to ESP32
+------------------------------------------------------------
+Use the same SPI and control pin connections as the transmitter:
+CE GPIO4, CSN GPIO5, SCK GPIO18, MISO GPIO19 and MOSI GPIO23.
+Supply the radio with regulated 3.3V and connect common ground.
+
+L298N Motor Driver to ESP32
+------------------------------------------------------------
+L298N Pin          ESP32 Pin
+ENA                GPIO25
+IN1                GPIO26
+IN2                GPIO27
+ENB                GPIO32
+IN3                GPIO33
+IN4                GPIO14
+GND                GND
+
+Motor connections:
+OUT1 and OUT2      Left motor group
+OUT3 and OUT4      Right motor group
+
+Two motors on each side may be connected in parallel only if
+their combined current is within the driver's ratings.
+
+Working:
+The L298N uses direction inputs to control motor polarity.
+ENA and ENB are digital enable outputs in the current firmware.
+Remove the corresponding enable jumpers when GPIO control is used.
+The actual forward direction depends on motor wiring.
+
+3. WIRELESS COMMUNICATION PARAMETERS
+
+Frequency band     2.4 GHz
+RF channel         76 (2476 MHz)
+Air data rate      1 Mbps
+Radio address      NODE1
+RF output setting  RF24_PA_MIN
+CRC                16-bit
+Automatic ACK      Disabled
+Transmit interval  10 ms (nominal 100 packets per second)
+Serial monitor     115200 baud (debugging only)
+
+Both radios must use matching address, channel, data rate and
+CRC settings. The firmware does not use automatic acknowledgments.
+
+4. COMMAND PACKET FORMAT
+
+The packed ControlData structure contains nine data bytes:
+
+Field              Type           Size
+Throttle           int16_t        2 bytes
+Steering           int16_t        2 bytes
+Button             uint8_t        1 byte
+Counter            uint32_t       4 bytes
+
+Throttle and steering are constrained to -250 through +250.
+The button value is 1 when pressed. The counter increments for
+each transmission; the receiver does not currently validate
+the counter or reject repeated packets.
+
+5. JOYSTICK CALIBRATION AND DEAD ZONE
+
+- Keep the joystick centered during transmitter startup.
+- The firmware waits 1500 ms before calibration.
+- Each axis reading averages eight ADC samples.
+- Calibration averages 100 readings per axis.
+- The transmitter dead zone is 500 ADC counts.
+- The receiver dead zone is 40 command units.
+- The normalized commands are limited to -250 through +250.
+
+The dead zones reduce unwanted movement near the joystick center.
+
+6. MOTOR CONTROL LOGIC
+
+Condition                         Left command    Right command
+Forward                           +250            +250
+Reverse                           -250            -250
+Positive steering only            +250            -250
+Negative steering only            -250            +250
+Centered joystick                 0               0
+Push button pressed               0               0
+Signal lost for over 200 ms       0               0
+
+Positive steering is labeled LEFT TURN and negative steering
+RIGHT TURN in the firmware. Actual vehicle direction depends
+on the motor orientation and wiring.
+
+For combined throttle and steering:
+Left command  = throttle + steering
+Right command = throttle - steering
+
+If either magnitude exceeds 250, both commands are scaled
+proportionally to keep the maximum magnitude within 250.
+
+Important: The current receiver uses digitalWrite for ENA,
+ENB and direction pins. It does not generate proportional PWM.
+The calculated command magnitudes are not applied as duty
+cycles; they determine direction and are reported for debugging.
+
+7. SIGNAL-LOSS FAILSAFE
+
+The receiver starts with the motor driver disabled.
+Every received packet refreshes lastPacketTime.
+If more than 200 ms passes without a packet, stopMotors()
+sets ENA, ENB and all direction inputs LOW.
+A centered joystick or pressed button also stops the vehicle.
+Radio initialization failure leaves the motors stopped.
+This is a software timeout, not a certified safety system.
+
+8. POWER SUPPLY AND ELECTRICAL NOTES
+
+Recommended wiring and precautions:
+- Use a motor supply matched to the motors and driver ratings.
+- Use a suitable regulated supply for each ESP32 board.
+- Do not connect 12V directly to ESP32 VIN or 3.3V pins.
+- Use a stable 3.3V supply rated for the NRF24L01+ PA/LNA module.
+- Place a decoupling capacitor near each radio supply.
+- Connect ESP32, radio and L298N grounds together on the receiver.
+- Keep motor supply noise away from the radio and logic supply.
+- Check the L298N module's 5V regulator jumper configuration.
+- Ensure the driver's current and thermal limits are respected.
+- Test with the wheels raised and use a physical power switch.
+
+9. OVERALL SYSTEM WORKING
+
+1. The transmitter calibrates the joystick.
+2. The ESP32 reads and filters joystick ADC values.
+3. The normalized control packet is transmitted using NRF24L01.
+4. The receiver reads the wireless packet through SPI.
+5. The receiver calculates left and right motor commands.
+6. The L298N drives the motor groups according to direction inputs.
+7. The vehicle stops at joystick center, button press or timeout.
+8. Serial monitor messages assist firmware debugging.
+
+10. DEVELOPMENT AND TESTING
+
+Firmware/Transmitter/Transmitter.ino
+Firmware/Receiver/Receiver.ino
+
+Install ESP32 board support and the RF24 library in Arduino IDE.
+Select the appropriate ESP32 board and upload each sketch to its
+respective controller. Verify wiring and direction before driving.
+
+This documentation is based on the current repository firmware.
+Power recommendations are general wiring guidance, not measured
+hardware specifications. RF range, electrical performance and
+failsafe timing have not been independently tested.
