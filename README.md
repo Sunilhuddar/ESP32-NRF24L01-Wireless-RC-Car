@@ -14,7 +14,7 @@ flowchart LR
  T -->|SPI| R1[NRF24L01+]
  R1 -->|2.4 GHz RF| R2[NRF24L01+]
  R2 -->|SPI| R[ESP32 Receiver]
- R -->|PWM and GPIO| D[L298N Motor Driver]
+ R -->|GPIO direction and enable| D[L298N Motor Driver]
  D --> M[Four DC Motors]
 ```
 
@@ -36,19 +36,20 @@ flowchart LR
 - SPI peripheral interfacing
 - Wireless transmitter and receiver architecture
 - Analog input acquisition using ADC
-- PWM-based motor control and GPIO direction control
+- GPIO-based motor direction and enable control
 - Hardware integration and debugging
 
 ## Working Principle
 
 1. The joystick provides analog direction inputs to the transmitter.
 2. The transmitter encodes and transmits control commands using the RF module.
-3. The receiver decodes the commands and controls motor direction and speed through the motor driver.
+3. The receiver decodes the commands and controls motor direction and enable signals through the motor driver.
 
 ## Project Media and Firmware
 
 | Resource | Link |
 |---|---|
+| System documentation | [Pin connections and working](Documentation/System-Documentation.txt) |
 | Transmitter firmware | [Transmitter.ino](Firmware/Transmitter/Transmitter.ino) |
 | Receiver firmware | [Receiver.ino](Firmware/Receiver/Receiver.ino) |
 | Transmitter unit | [View image](Images/Image-01.jpeg) |
