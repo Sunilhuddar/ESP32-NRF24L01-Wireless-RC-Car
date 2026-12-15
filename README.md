@@ -80,6 +80,8 @@ README.md
 
 ## Project Output Video
 
+### Hardware Demonstration
+
 https://github.com/user-attachments/assets/bf6d6763-37a9-45b0-8df5-c06723b4ea21
 
 ## Development and Setup
