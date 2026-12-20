@@ -2,26 +2,31 @@
 
 ## Project Overview
 
-A four-wheel robotic vehicle controlled using a dedicated joystick transmitter and 2.4 GHz NRF24L01+ PA/LNA radio modules.
+A four-wheel robotic vehicle controlled wirelessly using a dedicated analog joystick transmitter and **2.4 GHz nRF24L01+ PA/LNA** radio modules.
 
-The system uses two ESP32 development boards in a transmitter–receiver architecture. The transmitter reads analog joystick inputs and sends control data over RF. The receiver processes commands and drives four DC motors through an L298N dual H-bridge motor driver.
+The system uses two **ESP32 DevKit V1** boards in a transmitter–receiver architecture. The transmitter reads analog joystick inputs via ADC and sends control packets over SPI/RF. The receiver decodes the commands and drives four DC geared motors through an **L298N** dual H-bridge motor driver.
+
+## Hardware Demonstration
+
+https://github.com/user-attachments/assets/bf6d6763-37a9-45b0-8df5-c06723b4ea21
 
 ## Key Features
 
-- Dedicated analog joystick transmitter.
-- Wireless control using two ESP32 boards and NRF24L01+ PA/LNA radio modules.
-- Four-wheel DC motor control using an L298N motor driver.
-- Separate transmitter and receiver firmware.
+- Dedicated analog joystick transmitter with real-time ADC sampling.
+- Wireless point-to-point control using dual ESP32 boards and nRF24L01+ PA/LNA modules.
+- Four-wheel DC motor direction and enable control via an L298N dual H-bridge driver.
+- Separate, modular transmitter and receiver firmware.
+- Recommended power-rail stabilization with decoupling capacitors and dedicated external power to reduce the risk of brownouts and RF resets.
 
 ## System Architecture
 
 ```mermaid
 flowchart LR
  J[Analog Joystick] --> T[ESP32 Transmitter]
- T -->|SPI| R1[NRF24L01+]
- R1 -->|2.4 GHz RF| R2[NRF24L01+]
+ T -->|SPI| R1[nRF24L01+]
+ R1 -->|2.4 GHz RF| R2[nRF24L01+]
  R2 -->|SPI| R[ESP32 Receiver]
- R -->|GPIO direction and enable| D[L298N Motor Driver]
+ R -->|GPIO Direction & Enable| D[L298N Motor Driver]
  D --> M[Four DC Motors]
 ```
 
@@ -77,12 +82,6 @@ README.md
 ### Complete Hardware Prototype
 
 ![Complete Hardware Prototype](Images/Image-03.jpeg)
-
-## Project Output Video
-
-### Hardware Demonstration
-
-https://github.com/user-attachments/assets/bf6d6763-37a9-45b0-8df5-c06723b4ea21
 
 ## Development and Setup
 
